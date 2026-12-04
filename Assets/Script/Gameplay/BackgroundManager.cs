@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+#if UNITY_6000_6_OR_NEWER
+using Unity.Cinemachine; // Cinemachine 3 API, editor-bundled from Unity 6.6
+#else
 using Cinemachine;
+#endif
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using UniHumanoid;
