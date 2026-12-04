@@ -10,7 +10,7 @@ namespace YARG.Audio.BASS.Native
 {
     public static class YargAudioBindings
     {
-#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX || UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX || UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX || UNITY_ANDROID
         private const int RTLD_NOW = 2;
         private const int RTLD_GLOBAL = 8;
         // Bionic's RTLD_GLOBAL differs from glibc's (0x100 on 64-bit Android).

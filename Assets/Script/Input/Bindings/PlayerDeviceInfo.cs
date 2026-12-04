@@ -691,6 +691,14 @@ namespace YARG.Input
             _menuInputAggregator.UnsuppressController();
         }
 
+        // The Input System only compiles SwitchProControllerHID on desktop and in the editor.
+        private static bool IsSwitchProController(InputDevice controller) =>
+#if UNITY_ANDROID && !UNITY_EDITOR
+            false;
+#else
+            controller is SwitchProControllerHID;
+#endif
+
         private ReusableBindingSet GetBindingSetForController(InputDevice controller, bool menu)
         {
             var family = LayoutHelper.InputDeviceToControllerFamily(controller);
@@ -708,13 +716,13 @@ namespace YARG.Input
                 switch ((family, mode))
                 {
                     case (ControllerFamily.Gamepad, GameMode.Menu):
-                        if (controller is SwitchProControllerHID)
+                        if (IsSwitchProController(controller))
                         {
                             return ReusableBindingSetDefaults.DefaultSwitchGamepadMenu;
                         }
                         break;
                     case (ControllerFamily.Gamepad, GameMode.Vocals):
-                        if (controller is SwitchProControllerHID)
+                        if (IsSwitchProController(controller))
                         {
                             return ReusableBindingSetDefaults.DefaultSwitchGamepadVocalGameplay;
                         }
