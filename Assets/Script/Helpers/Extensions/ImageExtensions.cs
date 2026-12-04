@@ -96,13 +96,13 @@ namespace YARG.Helpers.Extensions
             public SongEntry SongEntry;
         }
 
-        private static readonly Dictionary<int, AlbumCoverRequestState> _currentByImage = new();
+        private static readonly Dictionary<RawImage, AlbumCoverRequestState> _currentByImage = new();
 
         private static void ClearRequest(RawImage rawImage)
         {
             if (rawImage == null) return;
 
-            _currentByImage.Remove(rawImage.GetInstanceID());
+            _currentByImage.Remove(rawImage);
         }
 
         public static async void LoadAlbumCover(this RawImage rawImage, SongEntry songEntry, CancellationToken cancellationToken, float alpha = 1)
@@ -115,11 +115,10 @@ namespace YARG.Helpers.Extensions
 
             tracker.Initialize(rawImage);
 
-            var instanceId = rawImage.GetInstanceID();
-            if (!_currentByImage.TryGetValue(instanceId, out var state))
+            if (!_currentByImage.TryGetValue(rawImage, out var state))
             {
                 state = new AlbumCoverRequestState();
-                _currentByImage[instanceId] = state;
+                _currentByImage[rawImage] = state;
             }
 
             state.RequestId++;
@@ -128,7 +127,7 @@ namespace YARG.Helpers.Extensions
             using var image = await UniTask.RunOnThreadPool(songEntry.LoadAlbumData);
             // Everything that happens after this conditional should only happen *once*
             // There's no reason to create and destroy texture objects if they're just gonna be overriden
-            if (!_currentByImage.TryGetValue(instanceId, out state) || state.RequestId != requestId || state.SongEntry != songEntry)
+            if (!_currentByImage.TryGetValue(rawImage, out state) || state.RequestId != requestId || state.SongEntry != songEntry)
             {
                 return;
             }

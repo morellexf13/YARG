@@ -2,9 +2,13 @@ cmake_minimum_required(VERSION 3.25)
 project(YargAudio VERSION 0.1.0 LANGUAGES CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR "YargAudio supports 64-bit desktop targets only")
+    message(FATAL_ERROR "YargAudio supports 64-bit targets only")
 endif()
-if(NOT WIN32 AND NOT APPLE AND NOT (UNIX AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$"))
+if(ANDROID)
+    if(NOT CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a" AND NOT ANDROID_ABI STREQUAL "arm64-v8a")
+        message(FATAL_ERROR "YargAudio supports the arm64-v8a Android ABI only")
+    endif()
+elseif(NOT WIN32 AND NOT APPLE AND NOT (UNIX AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$"))
     message(FATAL_ERROR "Unsupported YargAudio target: ${CMAKE_SYSTEM_NAME}/${CMAKE_SYSTEM_PROCESSOR}")
 endif()
 
@@ -66,6 +70,10 @@ else()
         # ad-hoc signatures at dlopen, and patching breaks the linker's own
         # signature hash. The CI verify gate normalizes the resulting random
         # LC_UUID instead of requiring byte-identical output.
+    elseif(ANDROID)
+        # Android 15+ devices may use 16 KB pages; Google Play requires
+        # native libraries aligned for them.
+        target_link_options(yarg_audio PRIVATE -Wl,-z,max-page-size=16384 -Wl,--build-id=none)
     elseif(UNIX)
         target_link_options(yarg_audio PRIVATE -Wl,--build-id=none)
     endif()

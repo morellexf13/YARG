@@ -63,6 +63,14 @@ namespace YARG.Helpers
         /// </summary>
         public static string VenuePath { get; private set; }
 
+        /// <summary>
+        /// On Android, a songs folder in the app's external files directory
+        /// (Android/data/&lt;package&gt;/files/Songs). It is scanned automatically and
+        /// can be filled over USB file transfer without storage permissions.
+        /// Null on other platforms.
+        /// </summary>
+        public static string AndroidSongsPath { get; private set; }
+
         public static bool PathError { get; private set; }
 
         /// <summary>
@@ -138,6 +146,18 @@ namespace YARG.Helpers
             // Get song scanning paths
             SongCachePath = Path.Combine(PersistentDataPath, "songcache.bin");
             BadSongsPath = Path.Combine(PersistentDataPath, "badsongs.txt");
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+            AndroidSongsPath = Path.Combine(RealPersistentDataPath, "Songs");
+            try
+            {
+                Directory.CreateDirectory(AndroidSongsPath);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Failed to create Android songs folder {AndroidSongsPath}: {e}");
+            }
+#endif
 
             // Get the launcher paths
 #if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX

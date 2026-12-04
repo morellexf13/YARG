@@ -154,3 +154,5 @@ __pycache__/
 *.py[cod]
 *$py.class
 /_removed-cdlc/
+/Native/build/
+/Builds/
