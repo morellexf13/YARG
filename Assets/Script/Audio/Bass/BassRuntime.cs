@@ -21,8 +21,14 @@ namespace YARG.Audio.BASS
         internal BassRuntime()
         {
             YargLogger.LogInfo("Initializing BASS...");
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // On Android the BASS add-ons live in the app's native library
+            // directory, so BASS finds them by file name.
+            string opusLibDirectory = "libbassopus.so";
+#else
             string bassPath = GetBassDirectory();
             string opusLibDirectory = Path.Combine(bassPath, "bassopus");
+#endif
 
             int opusHandle = Bass.PluginLoad(opusLibDirectory);
             if (opusHandle == 0)

@@ -13,6 +13,8 @@ namespace YARG.Audio.BASS.Native
 #if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX || UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
         private const int RTLD_NOW = 2;
         private const int RTLD_GLOBAL = 8;
+        // Bionic's RTLD_GLOBAL differs from glibc's (0x100 on 64-bit Android).
+        private const int ANDROID_RTLD_GLOBAL = 0x100;
 #endif
 
         private static readonly object _loadLock = new();
@@ -409,6 +411,10 @@ namespace YARG.Audio.BASS.Native
             return Path.Combine(dataPath, "Plugins", "libyarg_audio.so");
 #elif UNITY_STANDALONE_WIN
             return Path.Combine(dataPath, "Plugins", "x86_64", "yarg_audio.dll");
+#elif UNITY_ANDROID
+            // Android extracts bundled .so files into the app's native library
+            // directory, which is on the linker search path, so load by name.
+            return "libyarg_audio.so";
 #else
             return "yarg_audio";
 #endif
@@ -423,6 +429,8 @@ namespace YARG.Audio.BASS.Native
             return LinuxNative.dlopen(path, RTLD_NOW | RTLD_GLOBAL);
 #elif UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
             return MacNative.dlopen(path, RTLD_NOW | RTLD_GLOBAL);
+#elif UNITY_ANDROID
+            return AndroidNative.dlopen(path, RTLD_NOW | ANDROID_RTLD_GLOBAL);
 #else
             return IntPtr.Zero;
 #endif
@@ -436,6 +444,8 @@ namespace YARG.Audio.BASS.Native
             return LinuxNative.dlsym(handle, symbol);
 #elif UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
             return MacNative.dlsym(handle, symbol);
+#elif UNITY_ANDROID
+            return AndroidNative.dlsym(handle, symbol);
 #else
             return IntPtr.Zero;
 #endif
@@ -622,6 +632,15 @@ namespace YARG.Audio.BASS.Native
             public static extern IntPtr dlopen(string filename, int flags);
 
             [DllImport("libSystem.dylib")]
+            public static extern IntPtr dlsym(IntPtr handle, string symbol);
+        }
+#elif UNITY_ANDROID
+        private static class AndroidNative
+        {
+            [DllImport("libdl.so")]
+            public static extern IntPtr dlopen(string filename, int flags);
+
+            [DllImport("libdl.so")]
             public static extern IntPtr dlsym(IntPtr handle, string symbol);
         }
 #endif

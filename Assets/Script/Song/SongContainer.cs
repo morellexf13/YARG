@@ -183,6 +183,12 @@ namespace YARG.Song
                 directories.Add(setlistPath);
             }
 
+            string androidSongsPath = PathHelper.AndroidSongsPath;
+            if (!string.IsNullOrEmpty(androidSongsPath) && !directories.Contains(androidSongsPath))
+            {
+                directories.Add(androidSongsPath);
+            }
+
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             var previousSongCache = _songCache;
             SongCache refreshedSongCache = null;
